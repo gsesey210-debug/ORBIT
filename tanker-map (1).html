@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tanker-Karte</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style>
+</head>
+<body>
+<script>
+// Kartenausschnitt kommt aus der Adresse: tanker-map.html?lat=26.5&lon=56.3&zoom=6
+var q = new URLSearchParams(location.search);
+var width = "100%";
+var height = String(Math.max(200, window.innerHeight));
+var names = q.get("names") === "1";
+var latitude = q.get("lat") || "20";
+var longitude = q.get("lon") || "40";
+var zoom = q.get("zoom") || "3";
+var default_maptype = 0; // 0 = Karte, 1 = Satellit, 2 = Hybrid
+var show_track = false;
+</script>
+<!-- Offizielles Einbettungs-Script von VesselFinder -->
+<script src="https://www.vesselfinder.com/aismap.js"></script>
+</body>
+</html>
