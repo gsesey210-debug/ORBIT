@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIT Markt-Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pn:#0b0b0b;--ln:#262626;--or:#ff9a1f;--hd:#2a1a00;--w:#f2f2f2;--mu:#8c8c8c;--up:#33d17a;--dn:#ff4b4b;--yl:#ffe066}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--w);font:13px/1.4 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #5cc8ff;outline-offset:1px}
+a{color:#5cc8ff}
+#top{display:flex;align-items:center;gap:10px;padding:6px 8px;background:#111;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+#logo{font-weight:700;color:#000;background:var(--or);padding:2px 8px}
+#sw{position:relative;flex:1 1 260px}
+#q{width:100%;font-size:16px;background:#000;color:var(--yl);border:1px solid var(--or);padding:6px 8px}
+#sug{position:absolute;left:0;right:0;top:100%;background:#0d0d0d;border:1px solid var(--or);z-index:40;display:none;max-height:320px;overflow:auto}
+#sug div{padding:6px 8px;cursor:pointer;display:flex;gap:10px}#sug div.on,#sug div:hover{background:var(--hd)}#sug b{color:var(--yl);min-width:64px}
+#date{white-space:nowrap}
+#wc{display:flex;gap:2px;background:#050505;border-bottom:1px solid var(--ln);overflow-x:auto}
+#wc .c{flex:1 0 120px;padding:3px 10px;border-right:1px solid #1a1a1a}
+#wc .cn{color:var(--mu);font-size:11px;display:flex;justify-content:space-between;gap:6px}
+#wc .ct{color:var(--or);font-size:20px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#wc .op{color:var(--up)}#wc .cl{color:var(--dn)}#wc .pa{color:var(--yl)}
+#tape{height:46px;border-bottom:1px solid var(--ln);overflow:hidden}
+#grid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;padding:3px;min-height:0}
+#grid.max .p{display:none}#grid.max .p.big{display:flex;grid-column:1/-1;grid-row:1/-1}
+.p{background:var(--pn);border:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
+.ph{display:flex;align-items:center;gap:8px;background:var(--hd);padding:3px 6px;color:var(--or);font-weight:600}
+.ph .n{background:var(--or);color:#000;padding:0 5px}.ph .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph button{color:var(--or);min-height:28px;padding:0 8px}
+.tabs{display:flex;gap:4px;padding:4px 6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--ln)}
+.tabs button,.btn{background:#1c1c1c;padding:4px 10px;min-height:32px;border:1px solid #333}
+.tabs button.on,.btn.on{background:var(--or);color:#000;border-color:var(--or)}
+a.btn{display:inline-flex;align-items:center;color:#000;background:var(--or);text-decoration:none}
+.pb{flex:1;min-height:0;position:relative;overflow:auto}
+.tvw{position:absolute;inset:0}
+.tvc{height:100%;width:100%;display:flex;flex-direction:column}.tvc>.tradingview-widget-container__widget{flex:1;min-height:0}
+.tvcp{font-size:11px;color:var(--mu);padding:2px 6px}.tvcp a{color:var(--mu)}
+input.w,select.w{background:#000;color:var(--yl);border:1px solid #333;padding:4px 6px;font-size:16px;min-height:32px}
+table{border-collapse:collapse;width:100%}
+th{color:var(--or);font-weight:600;text-align:left;padding:3px 6px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--pn)}
+td{padding:3px 6px;border-bottom:1px solid #161616;white-space:nowrap}
+tr.k{cursor:pointer}tr.k:hover td{background:#151515}
+.yl{color:var(--yl)}.mu{color:var(--mu)}.or{color:var(--or)}
+.note{color:var(--mu);padding:4px 8px;font-size:12px}
+#ov{position:fixed;inset:10px;z-index:50;background:var(--pn);border:2px solid var(--or);display:flex;flex-direction:column;box-shadow:0 0 0 100vmax rgba(0,0,0,.65)}
+#ov[hidden]{display:none}#ov:focus{outline:none}
+#ovb{flex:1;overflow:auto;padding:6px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 560px 420px 460px;gap:6px}
+#ovb>div{background:#050505;border:1px solid var(--ln);position:relative;min-height:0}
+#ovb .h{position:absolute;top:0;left:0;right:0;background:var(--hd);color:var(--or);padding:2px 6px;font-weight:600;z-index:1}
+#ovb .b{position:absolute;inset:24px 0 0 0}
+#o-info{grid-column:1/-1;height:190px}
+#o-chart.fs{position:fixed!important;inset:10px;z-index:60;border:2px solid var(--or)!important}
+#o-links{grid-column:1/-1;padding:8px;display:flex;gap:8px;flex-wrap:wrap;height:auto!important}
+#foot{color:var(--mu);padding:2px 8px;font-size:11px;background:#050505;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){body{overflow:auto;height:auto}#grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.p{height:80vh}#ovb{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#ovb>div{height:420px}#o-info{height:200px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="top">
+  <span id="logo">ORBIT</span>
+  <div id="sw"><input id="q" placeholder="Aktie suchen, z. B. NVDA oder Apple · Enter öffnet Details" autocomplete="off" spellcheck="false" aria-label="Aktie suchen"><div id="sug" role="listbox"></div></div>
+  <span id="date" class="or"></span>
+</div>
+<div id="wc" aria-label="Weltuhren"></div>
+<div id="tape"></div>
+<div id="grid">
+  <section class="p" id="p1"><div class="ph"><span class="n">1</span><span class="tt">Indizes & Index-ETFs</span><button data-max aria-label="Vollbild">⤢</button></div>
+    <div class="tabs" id="et"><button data-e="q" class="on">Kurse</button><button data-e="c">Chart (Mausrad = Zoom)</button><select class="w" id="ecs" aria-label="Chart-Symbol"></select></div>
+    <div class="pb"><div class="tvw" id="w-etf"></div></div></section>
+  <section class="p" id="p2"><div class="ph"><span class="n">2</span><span class="tt">Aktien S&amp;P 500 / Nasdaq-100</span><button data-max aria-label="Vollbild">⤢</button></div>
+    <div class="tabs" id="st"><button data-v="list" class="on">Liste</button><button data-v="heat">Heatmap</button><button data-v="scr">Screener (Kurse &amp; KGV)</button>
+      <span id="lctl" style="display:contents"><button data-ix="sp" class="on">S&amp;P 500</button><button data-ix="nq">Nasdaq-100</button><input class="w" id="lq" placeholder="Filter" aria-label="Liste filtern" style="width:110px"><select class="w" id="lsc" aria-label="Sektor"></select></span></div>
+    <div class="pb" id="w-stk"></div></section>
+  <section class="p" id="p3"><div class="ph"><span class="n">3</span><span class="tt">Aktuelle Nachrichten</span><button data-max aria-label="Vollbild">⤢</button></div>
+    <div class="tabs" id="nt"><button data-m="all" class="on">Alle</button><button data-m="stock">Aktien</button><button data-m="futures">Futures &amp; Öl</button><button data-m="index">Indizes</button><button data-m="forex">Devisen</button><button data-m="crypto">Krypto</button></div>
+    <div class="pb"><div class="tvw" id="w-news"></div></div></section>
+  <section class="p" id="p4"><div class="ph"><span class="n">4</span><span class="tt">Öltanker live</span><button data-max aria-label="Vollbild">⤢</button></div>
+    <div class="tabs" id="rg"></div>
+    <div class="pb" style="display:grid;grid-template-rows:minmax(0,1fr) 150px">
+      <iframe id="map" title="Live-Schiffskarte" style="border:0;width:100%;height:100%" loading="lazy"></iframe>
+      <div style="position:relative;border-top:1px solid var(--ln)"><div class="tvw" id="w-tk"></div></div>
+    </div>
+    <div class="note">Schiffskarte: VesselFinder (zeigt alle Schiffstypen, Tanker sind farbig markiert) · <a id="tml" href="#" target="_blank" rel="noopener">TankerMap Live ↗</a> · <button id="tme" class="mu" style="text-decoration:underline">Link festlegen</button></div></section>
+</div>
+<div id="ov" hidden tabindex="-1" role="dialog" aria-label="Aktien-Details"><div class="ph"><span class="tt" id="ovt"></span><button id="ovx">✕ Schließen</button></div>
+  <div id="ovb">
+    <div id="o-info"><div class="b" style="inset:0"></div></div>
+    <div id="o-chart"><div class="h">Chart · Mausrad zoomt, Ziehen verschiebt <button id="ocf" style="float:right;color:var(--or);padding:0 6px">⤢ Vollbild</button></div><div class="b"></div></div>
+    <div id="o-ta"><div class="h">Technische Einschätzung</div><div class="b"></div></div>
+    <div id="o-fin"><div class="h">Kennzahlen · KGV · Bilanz</div><div class="b"></div></div>
+    <div id="o-news"><div class="h">News zum Unternehmen</div><div class="b"></div></div>
+    <div id="o-prof" style="grid-column:1/-1"><div class="h">Unternehmensprofil</div><div class="b"></div></div>
+    <div id="o-links"></div>
+  </div>
+</div>
+<div id="foot"><span>Kurse, Charts, Kennzahlen und News: <a href="https://www.tradingview.com/" target="_blank" rel="noopener nofollow">TradingView</a> · Schiffe: <a href="https://www.vesselfinder.com/" target="_blank" rel="noopener nofollow">VesselFinder</a> · keine Anlageberatung</span><span>Klick auf eine Aktie öffnet Details · Esc schließt</span></div>
+
+<script src="listen.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LOC='de_DE',HOME=location.href.split(/[?#]/)[0];
+
+// TradingView-Baustein in ein Element setzen
+function tv(el,name,cfg){
+  el.innerHTML='<div class="tradingview-widget-container tvc"><div class="tradingview-widget-container__widget"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">Daten von TradingView</a></div></div>';
+  const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';s.async=true;
+  s.textContent=JSON.stringify(Object.assign({colorTheme:'dark',isTransparent:true,locale:LOC},cfg));
+  el.firstChild.appendChild(s);
+}
+
+// Laufband
+tv($('#tape'),'ticker-tape',{displayMode:'adaptive',showSymbolLogo:true,symbols:[
+ {proName:'FOREXCOM:SPXUSD',title:'S&P 500'},{proName:'FOREXCOM:NSXUSD',title:'Nasdaq 100'},{proName:'FOREXCOM:DJI',title:'Dow 30'},
+ {proName:'INDEX:DEU40',title:'DAX'},{proName:'INDEX:NKY',title:'Nikkei 225'},{proName:'TVC:USOIL',title:'WTI Öl'},{proName:'TVC:UKOIL',title:'Brent Öl'},
+ {proName:'TVC:GOLD',title:'Gold'},{proName:'FX:EURUSD',title:'EUR/USD'},{proName:'BITSTAMP:BTCUSD',title:'Bitcoin'}]});
+
+// Fenster 1: Indizes & ETFs
+const g=(name,list)=>({name,symbols:list.map(([s,d])=>({name:s,displayName:d}))});
+const ETFG=[
+ g('Index-ETFs',[['AMEX:SPY','S&P 500 · SPY'],['NASDAQ:QQQ','Nasdaq-100 · QQQ'],['AMEX:DIA','Dow Jones · DIA'],['AMEX:IWM','Russell 2000 · IWM'],['AMEX:EWG','Deutschland · EWG'],['AMEX:EZU','Eurozone · EZU'],['AMEX:EWU','Großbritannien · EWU'],['AMEX:EWJ','Japan · EWJ'],['AMEX:FXI','China · FXI'],['AMEX:EWY','Südkorea · EWY'],['AMEX:INDA','Indien · INDA'],['AMEX:EWZ','Brasilien · EWZ']]),
+ g('Indizes',[['FOREXCOM:SPXUSD','S&P 500'],['FOREXCOM:NSXUSD','Nasdaq 100'],['FOREXCOM:DJI','Dow 30'],['INDEX:DEU40','DAX'],['FOREXCOM:UKXGBP','FTSE 100'],['INDEX:NKY','Nikkei 225'],['INDEX:HSI','Hang Seng']]),
+ g('Sektor-ETFs',[['AMEX:XLK','Technologie'],['AMEX:XLE','Energie'],['AMEX:XLF','Finanzen'],['AMEX:XLV','Gesundheit'],['AMEX:XLI','Industrie'],['AMEX:XLY','Zykl. Konsum'],['AMEX:XLP','Basiskonsum'],['AMEX:XLU','Versorger'],['AMEX:XLB','Grundstoffe'],['AMEX:XLRE','Immobilien'],['AMEX:XLC','Kommunikation']]),
+ g('Rohstoffe & Devisen',[['TVC:USOIL','WTI Öl'],['TVC:UKOIL','Brent Öl'],['TVC:GOLD','Gold'],['TVC:SILVER','Silber'],['FX:EURUSD','EUR/USD'],['FX:USDJPY','USD/JPY'],['BITSTAMP:BTCUSD','Bitcoin']])];
+// Interaktiver Chart: Mausrad zoomt, Ziehen verschiebt, Doppelklick auf Achse setzt zurueck
+function bigChart(el,sym,extra){tv(el,'advanced-chart',Object.assign({autosize:true,symbol:sym,interval:'D',timezone:'Europe/Berlin',theme:'dark',style:'1',allow_symbol_change:true,withdateranges:true,hide_side_toolbar:false,save_image:false,details:false,calendar:false,support_host:'https://www.tradingview.com'},extra))}
+const ecs=$('#ecs');ecs.innerHTML=ETFG.map(gr=>`<optgroup label="${esc(gr.name)}">${gr.symbols.map(x=>`<option value="${esc(x.name)}">${esc(x.displayName)}</option>`).join('')}</optgroup>`).join('');
+let EV='q';
+function etfView(){ecs.style.display=EV=='c'?'':'none';$('#et').querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x.dataset.e==EV));
+  if(EV=='q')tv($('#w-etf'),'market-quotes',{width:'100%',height:'100%',showSymbolLogo:true,largeChartUrl:HOME,symbolsGroups:ETFG});
+  else bigChart($('#w-etf'),ecs.value)}
+$('#et').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){EV=b.dataset.e;etfView()}});
+ecs.addEventListener('change',etfView);
+etfView();
+
+// Fenster 2: Aktien
+const NDXS=NDX.map(x=>Array.isArray(x)?x:SP500.find(r=>r[0]==x)).filter(Boolean);
+const ST={v:'list',ix:'sp',q:'',sc:''};
+function listView(){const box=$('#w-stk'),base=ST.ix=='sp'?SP500:NDXS,q=ST.q.toUpperCase();
+  const secs=[...new Set(base.map(r=>r[2]))].sort(),sel=$('#lsc');
+  if(sel.dataset.ix!=ST.ix){sel.innerHTML='<option value="">Alle Sektoren</option>'+secs.map(s=>`<option>${esc(s)}</option>`).join('');sel.dataset.ix=ST.ix;ST.sc='';}
+  const L=base.filter(r=>(!q||r[0].includes(q)||r[1].toUpperCase().includes(q))&&(!ST.sc||r[2]==ST.sc));
+  box.innerHTML=`<table><thead><tr><th>Symbol</th><th>Name</th><th>Sektor</th></tr></thead><tbody>${L.map(r=>`<tr class="k" data-s="${esc(r[0])}"><td class="yl">${esc(r[0])}</td><td>${esc(r[1])}</td><td class="mu">${esc(r[2])}</td></tr>`).join('')}</tbody></table><div class="note">${L.length} Werte · Kurse, KGV und Veränderung siehst du im Reiter „Screener“ oder per Klick in den Details</div>`}
+function stkView(){$('#lctl').style.display=ST.v=='list'?'contents':'none';const box=$('#w-stk');
+  if(ST.v=='list')return listView();
+  box.innerHTML='<div class="tvw"></div>';const w=box.firstChild;
+  if(ST.v=='heat')tv(w,'stock-heatmap',{dataSource:ST.ix=='sp'?'SPX500':'NASDAQ100',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,width:'100%',height:'100%'});
+  else tv(w,'screener',{width:'100%',height:'100%',defaultColumn:'valuation',defaultScreen:'general',market:'america',showToolbar:true,largeChartUrl:HOME});}
+$('#st').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){ST.v=b.dataset.v;$('#st').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x==b))}
+  if(b.dataset.ix){ST.ix=b.dataset.ix;$('#st').querySelectorAll('[data-ix]').forEach(x=>x.classList.toggle('on',x==b))}
+  stkView()});
+$('#lq').addEventListener('input',e=>{ST.q=e.target.value;listView()});
+$('#lsc').addEventListener('change',e=>{ST.sc=e.target.value;listView()});
+$('#w-stk').addEventListener('click',e=>{const r=e.target.closest('tr[data-s]');if(r)openDetail(r.dataset.s)});
+stkView();
+
+// Fenster 3: News
+function news(m){tv($('#w-news'),'timeline',m=='all'?{feedMode:'all_symbols',displayMode:'regular',width:'100%',height:'100%'}:{feedMode:'market',market:m,displayMode:'regular',width:'100%',height:'100%'})}
+$('#nt').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#nt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));news(b.dataset.m)});
+news('all');
+
+// Fenster 4: Tanker
+const RG=[['Welt',20,40,2],['Hormus / Golf',26.3,55.5,6],['Rotes Meer / Suez',20,38.5,5],['Malakka / Singapur',2.5,102,6],['Nordsee / Rotterdam',53.5,4,6],['US-Golf',28,-91,6],['Kap der Guten Hoffnung',-34.5,19,5]];
+let rgi=0;try{rgi=+localStorage.getItem('orbit-rg')||0}catch(e){}
+function region(i){rgi=i;try{localStorage.setItem('orbit-rg',i)}catch(e){}const[,la,lo,z]=RG[i];$('#map').src=`tanker-map.html?lat=${la}&lon=${lo}&zoom=${z}`;
+  $('#rg').innerHTML=RG.map((r,j)=>`<button data-r="${j}" class="${j==i?'on':''}">${esc(r[0])}</button>`).join('')}
+$('#rg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)region(+b.dataset.r)});
+region(rgi<RG.length?rgi:0);
+tv($('#w-tk'),'market-quotes',{width:'100%',height:'100%',showSymbolLogo:true,largeChartUrl:HOME,symbolsGroups:[
+ g('Öl & Tanker-Aktien',[['TVC:USOIL','WTI Öl'],['TVC:UKOIL','Brent Öl'],['NYSE:FRO','Frontline'],['NYSE:DHT','DHT Holdings'],['NYSE:TNK','Teekay Tankers'],['NYSE:STNG','Scorpio Tankers'],['NYSE:INSW','International Seaways'],['NYSE:NAT','Nordic American Tankers']])]});
+let TM='https://www.google.com/search?q=TankerMap+Live';try{TM=localStorage.getItem('orbit-tm')||TM}catch(e){}
+const setTM=()=>{$('#tml').href=TM};setTM();
+$('#tme').onclick=()=>{const n=$('#tme').parentNode;if(n.querySelector('form'))return;const f=document.createElement('form');f.style.cssText='display:flex;gap:6px;margin-top:4px';
+  f.innerHTML=`<input class="w" name="u" style="flex:1;color:var(--w)" value="${esc(TM)}" aria-label="Adresse von TankerMap Live"><button class="btn on">Speichern</button>`;n.appendChild(f);f.u.focus();
+  f.onsubmit=e=>{e.preventDefault();const u=f.u.value.trim();if(/^https:\/\/\S+$/.test(u)){TM=u;try{localStorage.setItem('orbit-tm',u)}catch(x){}setTM();f.remove()}else f.u.style.borderColor='var(--dn)'}};
+
+// Detailfenster
+function openDetail(sym){const s=String(sym).trim().toUpperCase();if(!s)return;const row=SP500.find(r=>r[0]==s)||NDXS.find(r=>r[0]==s);
+  $('#ovt').textContent=`${s}${row?' · '+row[1]:''} · Kurs, Chart, KGV, Einschätzung, News`;$('#ov').hidden=false;
+  const tvs=s;
+  tv($('#o-info .b'),'symbol-info',{symbol:tvs,width:'100%'});
+  bigChart($('#o-chart .b'),tvs,{allow_symbol_change:false});
+  tv($('#o-ta .b'),'technical-analysis',{symbol:tvs,interval:'1D',width:'100%',height:'100%',showIntervalTabs:true,displayMode:'single'});
+  tv($('#o-fin .b'),'financials',{symbol:tvs,width:'100%',height:'100%',displayMode:'regular'});
+  tv($('#o-news .b'),'timeline',{feedMode:'symbol',symbol:tvs,displayMode:'regular',width:'100%',height:'100%'});
+  tv($('#o-prof .b'),'symbol-profile',{symbol:tvs,width:'100%',height:'100%'});
+  const u='https://www.tradingview.com/symbols/'+encodeURIComponent(s.replace('.','_'))+'/';
+  $('#o-links').innerHTML=`<a class="btn" href="${u}forecast/" target="_blank" rel="noopener">Analysten-Prognosen & Kursziele ↗</a><a class="btn" href="${u}financials-overview/" target="_blank" rel="noopener">Alle Finanzdaten ↗</a><a class="btn" href="${u}news/" target="_blank" rel="noopener">Alle News ↗</a><span class="mu" style="align-self:center">öffnet TradingView in neuem Tab</span>`;
+  $('#ovb').scrollTop=0;$('#ov').focus()}
+function closeDetail(){chartFs(false);$('#ov').hidden=true;['#o-info','#o-chart','#o-ta','#o-fin','#o-news','#o-prof'].forEach(k=>$(k+' .b').innerHTML='')}
+$('#ovx').onclick=closeDetail;
+function chartFs(on){$('#o-chart').classList.toggle('fs',on);$('#ocf').textContent=on?'✕ Vollbild beenden':'⤢ Vollbild'}
+$('#ocf').onclick=()=>chartFs(!$('#o-chart').classList.contains('fs'));
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#o-chart').classList.contains('fs'))chartFs(false);else if(!$('#ov').hidden)closeDetail();else $('#grid').classList.remove('max')}});
+// Klicks aus TradingView-Bausteinen kommen als ?tvwidgetsymbol=BÖRSE:SYMBOL zurück
+{const t=new URLSearchParams(location.search).get('tvwidgetsymbol');if(t)openDetail(t.includes(':')?t.split(':')[1]:t)}
+
+// Vollbild je Fenster
+document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const p=b.closest('.p'),gr=$('#grid'),on=!(gr.classList.contains('max')&&p.classList.contains('big'));
+  document.querySelectorAll('.p').forEach(x=>x.classList.remove('big'));gr.classList.toggle('max',on);if(on)p.classList.add('big')});
+
+// Suche
+const q=$('#q'),sug=$('#sug'),ALL=[...SP500,...NDXS.filter(r=>!SP500.some(x=>x[0]==r[0]))];let si=-1;
+function suggest(){const v=q.value.trim().toUpperCase();if(!v){sug.style.display='none';return}
+  const L=ALL.filter(r=>r[0].startsWith(v)).concat(ALL.filter(r=>!r[0].startsWith(v)&&r[1].toUpperCase().includes(v))).slice(0,10);si=-1;
+  sug.innerHTML=L.map(r=>`<div data-s="${esc(r[0])}"><b>${esc(r[0])}</b><span>${esc(r[1])}</span><span class="mu" style="margin-left:auto">${esc(r[2])}</span></div>`).join('');sug.style.display=L.length?'block':'none'}
+q.addEventListener('input',suggest);
+q.addEventListener('keydown',e=>{const it=[...sug.children];
+  if(e.key=='ArrowDown'||e.key=='ArrowUp'){if(!it.length)return;e.preventDefault();si=(si+(e.key=='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,j)=>x.classList.toggle('on',j==si))}
+  else if(e.key=='Enter'){e.preventDefault();const v=q.value.trim().toUpperCase(),pick=si>=0&&it[si]?it[si].dataset.s:(ALL.some(r=>r[0]==v)||!it.length?v:it[0].dataset.s);sug.style.display='none';q.value='';openDetail(pick)}
+  else if(e.key=='Escape')sug.style.display='none'});
+sug.addEventListener('mousedown',e=>{const t=e.target.closest('[data-s]');if(t){e.preventDefault();sug.style.display='none';q.value='';openDetail(t.dataset.s)}});
+
+// Weltuhren mit Börsenstatus (Handelszeiten Ortszeit, ohne Feiertage)
+const WC=[
+ ['New York','America/New_York','NYSE/Nasdaq',[[9.5,16]]],
+ ['Los Angeles','America/Los_Angeles','(US-Börse)',null],
+ ['Frankfurt','Europe/Berlin','Xetra',[[9,17.5]]],
+ ['London','Europe/London','LSE',[[8,16.5]]],
+ ['Tokio','Asia/Tokyo','TSE',[[9,11.5],[12.5,15.5]]],
+ ['Hongkong','Asia/Hong_Kong','HKEX',[[9.5,12],[13,16]]],
+ ['Shanghai','Asia/Shanghai','SSE',[[9.5,11.5],[13,15]]]];
+$('#wc').innerHTML=WC.map((c,i)=>`<div class="c"><div class="cn"><span>${esc(c[0])}</span><span id="ws${i}"></span></div><div class="ct" id="wt${i}"></div></div>`).join('');
+function parts(d,tz){const o={};new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short',hour12:false}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o}
+function status(d,c){const sess=c[3]||WC[0][3],p=parts(d,c[3]?c[1]:WC[0][1]),x=(+p.hour%24)+(+p.minute)/60,we=p.weekday=='Sat'||p.weekday=='Sun';
+  if(we)return['cl','geschl.'];if(sess.some(([a,b])=>x>=a&&x<b))return['op','offen'];
+  if(x>=sess[0][0]&&x<sess[sess.length-1][1])return['pa','Pause'];return['cl','geschl.']}
+function clock(){const d=new Date();$('#date').textContent=d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+  WC.forEach((c,i)=>{const p=parts(d,c[1]);$('#wt'+i).textContent=`${p.hour%24<10?'0':''}${+p.hour%24}:${p.minute}:${p.second}`;
+    const[k,t]=status(d,c);$('#ws'+i).innerHTML=`<span class="${k}">● ${c[3]?esc(c[2]):'NY'} ${t}</span>`})}
+clock();setInterval(clock,1000);
+}
+</script>
+</body>
+</html>
